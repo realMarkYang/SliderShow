@@ -1,0 +1,62 @@
+# Slider  /  UTF-8
+--debug
+color paper #F5F2E9
+color ink #181E1C
+color accent #EF4B30
+slide start paper  # cover
+disc 82 74 11 F04B2F
+text 108 57 30 1C2221 SLIDER  /  01
+text 986 57 30 1C2221 ODIN + RAYLIB
+box 72 110 1136 2 222622
+text 66 197 144 ink Slider
+text 76 370 44 ink Hello Seailor
+box 74 512 256 66 ink
+text 98 529 32 paper 空格  /  开始
+box 792 176 414 250 1C2221
+box 741 231 414 250 F5AF42
+box 690 286 414 250 accent
+disc 897 412 87 paper
+disc 897 412 48 accent
+box 897 325 90 87 accent
+box 72 628 1136 2 222622
+text 74 650 25 1C2221 A  宽箭头    左键拖动旋转    TAB  总览    F  全屏    ESC  退出
+text 1035 650 25 1C2221 01  /  04
+
+slide edit 172421
+text 72 56 30 F9B950 02    /    SOURCE
+text 70 138 72 F6F2E9 改一行，看看这一页。
+text 74 250 35 E8E9DD 用文本编辑器打开 demo.slide，把下面这行里的颜色改成 EF4B30。
+box 74 340 1130 120 263A35
+text 112 377 44 F9B950 slide edit 172421
+text 74 526 32 E8E9DD 保存文件，背景色就会更新。试完按空格。
+pause
+text 74 613 30 F9B950 这一行由 pause 控制。按左键可以收起它。
+
+slide route paper
+text 72 56 30 C83B20 03    /    Q & A
+text 70 144 68 182421 有人问，资料页怎么用？
+text 74 258 35 182421 点橙色区域临时展开，或按空格继续主线。
+box 74 375 520 140 accent
+text 112 423 44 ink 查看资料页       +
+link 74 375 520 140 detail
+box 638 375 568 140 182421
+text 679 423 44 paper 继续主线       >
+link 74 375 520 140 detail
+
+text 74 640 26 182421 TAB  /  也可以从总览跳到任意一页
+
+ref detail F9B950
+text 72 56 30 182421 REF    /    01
+text 70 140 72 182421 这页只在需要时出现。
+text 74 270 36 182421 用 ref 定义资料页，给它取一个名字。再用 link 指向这个名字。
+box 74 356 1130 120 182421
+text 110 394 40 paper link 74 375 520 140 detail
+text 74 565 38 182421 按 Backspace 或点鼠标右键，回到刚才的位置。
+
+slide end accent
+text 72 56 30 182421 04    /    END
+disc 1068 360 318 172421
+disc 1068 360 170 accent
+text 70 226 98 182400 轮到你了。
+text 74 384 36 182421 复制这个文件，写下第一张幻灯片。
+text 74 630 28 182421 HOME  回到开头      ESC  退出
