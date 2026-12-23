@@ -11,11 +11,11 @@ load_embedded_font :: proc(px: i32, chars: []rune) -> rl.Font {
 	return rl.LoadFontFromMemory(".ttf", raw_data(FONT_DATA), i32(len(FONT_DATA)), px, raw_data(chars), i32(len(chars)),)
 }
 
-cs :: proc(t: string) -> cstring {
+to_cstring :: proc(t: string) -> cstring {
 	return strings.clone_to_cstring(t, context.temp_allocator)
 }
 
-prepare :: proc(d: ^Deck, path: string) -> Problem {
+load_images_and_fonts :: proc(d: ^Deck, path: string) -> Problem {
 	for s in d.slides {
 		for it in s.items {
 			if it.kind != .Image && it.kind != .Tile {
@@ -29,7 +29,7 @@ prepare :: proc(d: ^Deck, path: string) -> Problem {
 			if err != nil || len(data) == 0 {
 				return {it.line, "Cannot read image"}
 			}
-			img := rl.LoadImageFromMemory(cs(filepath.ext(file)), raw_data(data), i32(len(data)))
+			img := rl.LoadImageFromMemory(to_cstring(filepath.ext(file)), raw_data(data), i32(len(data)))
 			if img.data == nil {
 				return {it.line, "Cannot decode image"}
 			}
@@ -65,14 +65,14 @@ prepare :: proc(d: ^Deck, path: string) -> Problem {
 	return {}
 }
 
-clear_fonts :: proc(d: ^Deck) {
+clear_font_cache :: proc(d: ^Deck) {
 	for _, f in d.fonts {rl.UnloadFont(f)}
 	delete(d.fonts)
 	d.fonts = nil
 }
 
-// Build only the glyphs used at this screen size. Keep the shared atlas for thumbnails.
-screen_font :: proc(d: ^Deck, px: i32) -> rl.Font {
+// 只生成当前屏幕字号用到的字形，缩略图继续使用共享字体贴图。
+get_font_for_size :: proc(d: ^Deck, px: i32) -> rl.Font {
 	if px < 8 || px > 512 {
 		return d.font
 	}
@@ -80,6 +80,7 @@ screen_font :: proc(d: ^Deck, px: i32) -> rl.Font {
 	if f, ok := d.fonts[px]; ok {
 		return f
 	}
+	//只存储用到的字符
 	seen := make(map[rune]bool, context.temp_allocator)
 	chars := make([dynamic]rune, context.temp_allocator)
 	for slide in d.slides {
@@ -114,36 +115,36 @@ screen_font :: proc(d: ^Deck, px: i32) -> rl.Font {
 View :: struct {
 	x, y, k: f32,
 }
-rect :: proc(v: View, r: rl.Rectangle) -> rl.Rectangle {
+to_screen_rect :: proc(v: View, r: rl.Rectangle) -> rl.Rectangle {
 	return {v.x + v.k * r.x, v.y + v.k * r.y, v.k * r.width, v.k * r.height}
 }
 
 draw_slide :: proc(d: ^Deck, p: Position, v: View, interactive: bool, thumbnail := false) -> int {
 	s := d.slides[p.index]
-	area := rect(v, {0, 0, 1280, 720})
+	area := to_screen_rect(v, {0, 0, 1280, 720})
 	rl.BeginScissorMode(i32(v.x), i32(v.y), i32(area.width + 0.5), i32(area.height + 0.5))
 	defer rl.EndScissorMode()
 	rl.DrawRectangleRec(area, s.bg)
 	if !thumbnail && d.scale != v.k {
-		clear_fonts(d)
+		clear_font_cache(d)
 		d.scale = v.k
 	}
 	bounds := make([dynamic]rl.Rectangle, context.temp_allocator)
 	target := -1
 	for it in s.items {
 		if it.step > p.step {continue}
-		r := rect(v, it.rect)
+		r := to_screen_rect(v, it.rect)
 		switch it.kind {
 		case .Text:
 			size := it.font_size * v.k
 			f := d.font
 			if !thumbnail {
 				size = max(1, f32(i32(size + 0.5)))
-				f = screen_font(d, i32(size))
+				f = get_font_for_size(d, i32(size))
 				r.x = f32(i32(r.x + 0.5))
 				r.y = f32(i32(r.y + 0.5))
 			}
-			label := cs(it.value)
+			label := to_cstring(it.value)
 			rl.DrawTextEx(f, label, {r.x, r.y}, size, 0, it.color)
 			if d.debug {
 				extent := rl.MeasureTextEx(f, label, size, 0)
@@ -156,7 +157,7 @@ draw_slide :: proc(d: ^Deck, p: Position, v: View, interactive: bool, thumbnail 
 		case .Link:
 			if interactive && rl.CheckCollisionPointRec(rl.GetMousePosition(), r) {
 				rl.DrawRectangleLinesEx(r, 2, rl.WHITE)
-				target = lookup(d, it.value)
+				target = find_slide_index(d, it.value)
 			}
 		case .Image, .Tile:
 			t := d.images[it.value]
