@@ -28,9 +28,10 @@ Deck :: struct {
     debug: bool,
     fonts: map[i32]rl.Font,
     scale: f32,
-    font_path: cstring,
 }
-Problem :: struct {line: int, reason: string}
+Problem :: struct {
+    line: int, reason: string
+}
 
 dispose :: proc(d: ^Deck) {
     for &s in d.slides { delete(s.items) }
@@ -177,7 +178,9 @@ parse :: proc(d: ^Deck) -> Problem {
     return {}
 }
 
-Position :: struct {index,step: int}
+Position :: struct {
+    index,step: int
+}
 advance :: proc(d: ^Deck, p: ^Position, dir: int) {
     s := d.slides[p.index]
     if 0 <= p.step+dir && p.step+dir <= s.steps {

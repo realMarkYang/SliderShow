@@ -106,15 +106,14 @@ grid :: proc(a: ^Player,v: View) {
 main :: proc() {
     path := "demo.slide"
     if len(os.args)>1 { path = os.args[1] }
-    preview := len(os.args)>2 && os.args[2]=="--preview"
     rl.SetTraceLogLevel(.WARNING)
     rl.SetConfigFlags({.WINDOW_RESIZABLE,.WINDOW_ALWAYS_RUN,.MSAA_4X_HINT})
-    if preview { rl.SetConfigFlags({.WINDOW_HIDDEN}) }
-    rl.InitWindow(1152,648,"Slider")
+    rl.InitWindow(1152,648,"Slider")    //16:9
     defer rl.CloseWindow()
     rl.SetExitKey(.KEY_NULL)
     rl.SetTargetFPS(60)
-    pointer := Arrow{scale=1}
+    pointer := Arrow{scale=1, texture=load_arrow()}
+    defer rl.UnloadTexture(pointer.texture)
     a: Player
     defer dispose(&a.deck)
     defer delete(a.history)
@@ -126,14 +125,14 @@ main :: proc() {
         force := key(.R)
         if force || rl.GetTime()>=poll {
             reload(&a,path,force)
-            poll = rl.GetTime()+0.35
+            poll = rl.GetTime()+0.5     //0.5f更新一次文件
         }
         if key(.F11) || key(.F) { rl.ToggleBorderlessWindowed() }
         if key(.ESCAPE) {
             if a.overview { a.overview=false } else if pointer.active { pointer.active=false } else { break }
         }
         w,h := f32(rl.GetScreenWidth()),f32(rl.GetScreenHeight())
-        k := min(w/1280,h/720)
+        k := min(w/1280,h/720)  //16:9
         v := View{(w-1280*k)/2,(h-720*k)/2,k}
         hiding := false
         rl.BeginDrawing()
@@ -153,11 +152,5 @@ main :: proc() {
             rl.DrawText(cs(fmt.tprintf("Line %d  %s    [R] retry",a.issue.line,a.issue.reason)),10,8,20,rl.WHITE)
         }
         rl.EndDrawing()
-        if preview {
-            if a.issue.reason!="" { os.exit(1) }
-            if frame==1 { rl.TakeScreenshot("cover.png"); a.overview=true }
-            if frame==3 { rl.TakeScreenshot("index.png"); break }
-            frame+=1
-        }
     }
 }
