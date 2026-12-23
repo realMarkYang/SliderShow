@@ -4,8 +4,8 @@ import "core:fmt"
 import "core:os"
 import rl "vendor:raylib"
 
-SLIDE_WIDTH :: 1280
-SLIDE_HEIGHT :: 720
+SLIDER_WIDTH :: 1280
+SLIDER_HEIGHT :: 720
 
 
 Player :: struct {
@@ -120,7 +120,7 @@ show_overview :: proc(a: ^Player, v: View) {
 	for i in first ..< min(first + 9, n) {
 		s := a.deck.slides[i]
 		r := to_screen_rect(v, {52 + f32(i % 3) * 398, 45 + f32(i % 9 / 3) * 222, 364, 204.75})
-		draw_slide(&a.deck, {i, s.steps}, {r.x, r.y, r.width / SLIDE_WIDTH}, false, true)
+		draw_slide(&a.deck, {i, s.steps}, {r.x, r.y, r.width / SLIDER_WIDTH}, false, true)
 		hover := rl.CheckCollisionPointRec(rl.GetMousePosition(), r)
 		if hover || i == a.cursor {
 			rl.DrawRectangleLinesEx(r, 3, hover ? rl.WHITE : rl.ORANGE)
@@ -177,8 +177,8 @@ main :: proc() {
 			}
 		}
 		w, h := f32(rl.GetScreenWidth()), f32(rl.GetScreenHeight())
-		k := min(w / SLIDE_WIDTH, h / SLIDE_HEIGHT) //16:9
-		v := View{(w - SLIDE_WIDTH * k) / 2, (h - SLIDE_HEIGHT * k) / 2, k}
+		k := min(w / SLIDER_WIDTH, h / SLIDER_HEIGHT) //16:9
+		v := View{(w - SLIDER_WIDTH * k) / 2, (h - SLIDER_HEIGHT * k) / 2, k}
 		hide_cursor := false
 		rl.BeginDrawing()
 		rl.ClearBackground({13, 16, 22, 255})

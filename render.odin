@@ -1,5 +1,6 @@
 package slider
 
+import "core:fmt"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
@@ -83,6 +84,13 @@ get_font_for_size :: proc(d: ^Deck, px: i32) -> rl.Font {
 	//只存储用到的字符
 	seen := make(map[rune]bool, context.temp_allocator)
 	chars := make([dynamic]rune, context.temp_allocator)
+	// 坐标标签与正文共用字号缓存，正文未用到的数字也要加载。
+	if d.debug && px <= 18 {
+		for ch in "0123456789(),-" {
+			seen[ch] = true
+			append(&chars, ch)
+		}
+	}
 	for slide in d.slides {
 		for item in slide.items {
 			if item.kind != .Text || i32(item.font_size * d.scale + 0.5) != px {continue}
@@ -129,7 +137,11 @@ draw_slide :: proc(d: ^Deck, p: Position, v: View, interactive: bool, thumbnail 
 		clear_font_cache(d)
 		d.scale = v.k
 	}
-	bounds := make([dynamic]rl.Rectangle, context.temp_allocator)
+	DebugBox :: struct {
+		rect: rl.Rectangle,
+		label: cstring,
+	}
+	bounds := make([dynamic]DebugBox, context.temp_allocator)
 	target := -1
 	for it in s.items {
 		if it.step > p.step {continue}
@@ -176,11 +188,29 @@ draw_slide :: proc(d: ^Deck, p: Position, v: View, interactive: bool, thumbnail 
 		}
 		if d.debug {
 			if it.kind == .Disc {r = {r.x - r.width, r.y - r.width, 2 * r.width, 2 * r.width}}
-			append(&bounds, r)
+			// 显示文稿中填写的坐标，避免缩放和图片居中改变读数。
+			label := to_cstring(fmt.tprintf("(%d, %d)", int(it.rect.x), int(it.rect.y)))
+			append(&bounds, DebugBox{r, label})
 		}
 	}
 	for b in bounds {
-		rl.DrawRectangleLinesEx(b, 1, {255, 0, 145, 255})
+		rl.DrawRectangleLinesEx(b.rect, 1, {255, 0, 145, 255})
+	}
+	// 最后绘制坐标，避免被其他控件或边框盖住。
+	for b in bounds {
+		if !rl.CheckCollisionRecs(area, b.rect) {continue}
+		px := clamp(i32(16 * v.k + 0.5), 8, 18)
+		font := get_font_for_size(d, px)
+		size := f32(px)
+		width := rl.MeasureTextEx(font, b.label, size, 1).x + 6
+		height := size + 4
+		x := clamp(b.rect.x, area.x, max(area.x, area.x + area.width - width))
+		y := b.rect.y - height
+		if y < area.y {y = max(area.y, b.rect.y + 1)}
+		x = f32(i32(x + 0.5))
+		y = f32(i32(y + 0.5))
+		rl.DrawRectangleRec({x, y, width, height}, {156, 0, 86, 235})
+		rl.DrawTextEx(font, b.label, {x+3, y+2}, size, 1, rl.WHITE)
 	}
 	return target
 }

@@ -74,10 +74,16 @@ show_current_slide :: proc(a: ^Player,p: ^Arrow,v: View) -> bool {
         move_one_step(&a.deck,&a.pos,-1)
     }
     mouse := rl.GetMousePosition()
-    canvas := to_screen_rect(v, {0, 0, 1280, 720})
+    canvas := to_screen_rect(v, {0, 0, SLIDER_WIDTH, 720})
     focused := v.k > 0 && rl.IsWindowFocused()
     inside := focused && rl.CheckCollisionPointRec(mouse, canvas)
     link := draw_slide(&a.deck, a.pos, v, inside && !p.active)
+    if a.deck.grid && v.k > 0 {
+        draw_grid(canvas, v.k)
+        if inside {
+            draw_crosshair(canvas, v.k, mouse)
+        }
+    }
     clicked := rl.IsMouseButtonPressed(.LEFT)
 
     if !p.active {

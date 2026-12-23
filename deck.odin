@@ -35,6 +35,7 @@ Deck :: struct {
 	images: map[string]rl.Texture2D,
 	font:   rl.Font,
 	debug:  bool,
+	grid:   bool,	//是否显示辅助线
 	fonts:  map[i32]rl.Font,
 	scale:  f32,
 }
@@ -131,6 +132,11 @@ parse_deck :: proc(d: ^Deck) -> Problem {
 		}
 		//全局展开
 		rest = expand(rest, defines)
+		if cmd == "--grid" {
+			if rest != "" {return {line, "Unexpected argument"}}
+			d.grid = true
+			continue
+		}
 		if cmd == "--debug" {
 			if rest != "" {return {line, "Unexpected argument"}}
 			d.debug = true

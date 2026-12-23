@@ -1,11 +1,17 @@
 # Slider  /  UTF-8
 #--debug
+#--grid
 define paper #F5F2E9
 define ink #181E1C
 define accent #EF4B30
 define title_style 144 ink
 define cover_title 66 197 title_style
 define foo_text "This is Macro, and say hello to the world"
+
+slide title ink
+text 500 300 100 FFFF "Hello Seailor"
+
+
 slide start paper  # cover
 disc 82 74 11 F04B2F
 text 108 57 30 1C2221 "SLIDER  /  01"
