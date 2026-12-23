@@ -84,7 +84,7 @@ screen_font :: proc(d: ^Deck, px: i32) -> rl.Font {
 	chars := make([dynamic]rune, context.temp_allocator)
 	for slide in d.slides {
 		for item in slide.items {
-			if item.kind != .Text || i32(item.size * d.scale + 0.5) != px {continue}
+			if item.kind != .Text || i32(item.font_size * d.scale + 0.5) != px {continue}
 			for ch in item.value {
 				if !(ch in seen) {
 					seen[ch] = true
@@ -135,7 +135,7 @@ draw_slide :: proc(d: ^Deck, p: Position, v: View, interactive: bool, thumbnail 
 		r := rect(v, it.rect)
 		switch it.kind {
 		case .Text:
-			size := it.size * v.k
+			size := it.font_size * v.k
 			f := d.font
 			if !thumbnail {
 				size = max(1, f32(i32(size + 0.5)))
